@@ -1,0 +1,151 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
+ */
+package javaapplication1;
+import java.util.Scanner;
+/**
+ *
+ * @author DELL
+ */
+public class JavaApplication1 {
+    static final int SIZE = 5;
+
+    static int[] values = new int[SIZE];      
+    static int[] next = new int[SIZE];        
+    static boolean[] used = new boolean[SIZE]; 
+
+    static int head = -1;
+    static int tail = -1;
+
+    public static void add(int val) {
+        int index = getFreeIndex();
+        if (index == -1) {
+            System.out.println("List is full.");
+            return;
+        }
+
+        values[index] = val;
+        used[index] = true;
+        next[index] = -1;
+
+        if (head == -1) {
+            head = tail = index;
+        } else {
+            next[tail] = index;
+            tail = index;
+        }
+    }
+
+    public static int poll() {
+        if (head == -1) {
+            System.out.println("List is empty.");
+            return -1;
+        }
+
+        int val = values[head];
+        used[head] = false;
+        int oldHead = head;
+        head = next[head];
+        next[oldHead] = -1;
+
+        if (head == -1) {
+            tail = -1;
+        }
+
+        return val;
+    }
+
+    public static int peek() {
+        if (head == -1) {
+            System.out.println("List is empty.");
+            return -1;
+        }
+        return values[head];
+    }
+
+    public static int pop() {
+        if (head == -1) {
+            System.out.println("List is empty.");
+            return -1;
+        }
+
+        if (head == tail) {
+            int val = values[tail];
+            used[tail] = false;
+            head = tail = -1;
+            return val;
+        }
+
+        int prev = head;
+        for (int i = 0; i < SIZE; i++) {
+            if (next[prev] == tail) {
+                break;
+            }
+            prev = next[prev];
+        }
+
+        int val = values[tail];
+        used[tail] = false;
+        next[prev] = -1;
+        tail = prev;
+        return val;
+    }
+
+    public static int getFreeIndex() {
+        for (int i = 0; i < SIZE; i++) {
+            if (!used[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public static void printList() {
+        int current = head;
+        System.out.print("List: ");
+        while (current != -1) {
+            System.out.print(values[current] + " -> ");
+            current = next[current];
+        }
+        System.out.println("null");
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        while (true) {
+            System.out.println("\nChoose operation: add, poll, peek, pop, print, exit");
+            String command = sc.next();
+
+            if (command.equals("add")) {
+                System.out.print("Enter value to add: ");
+                int val = sc.nextInt();
+                add(val);
+            } else if (command.equals("poll")) {
+                int val = poll();
+                if (val != -1) {
+                    System.out.println("Polled: " + val);
+                }
+            } else if (command.equals("peek")) {
+                int val = peek();
+                if (val != -1) {
+                    System.out.println("Peeked: " + val);
+                }
+            } else if (command.equals("pop")) {
+                int val = pop();
+                if (val != -1) {
+                    System.out.println("Popped: " + val);
+                }
+            } else if (command.equals("print")) {
+                printList();
+            } else if (command.equals("exit")) {
+                break;
+            } else {
+                System.out.println("Invalid command.");
+            }
+        }
+
+        sc.close();
+    }
+}
